@@ -1,0 +1,23 @@
+<% if(success != "") {%>
+<div class="alert theme-success flash-msg-create mt-2">
+  <p><%= success %></p>
+  <button
+    type="button"
+    class="btn-close ms-auto"
+    data-bs-dismiss="alert"
+    aria-label="Close"
+  ></button>
+</div>
+<% } %>
+
+<% if(deleted != ""){ %>
+ <div class="alert theme-danger flash-msg-create mt-2">
+  <p><%= deleted %></p>
+  <button
+    type="button"
+    class="btn-close ms-auto"
+    data-bs-dismiss="alert"
+    aria-label="Close"
+  ></button>
+</div>
+<% } %>   

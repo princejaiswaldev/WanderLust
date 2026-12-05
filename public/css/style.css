@@ -202,3 +202,11 @@ body {
   align-self: center;
   margin-top: 2rem;
 }
+
+/* flash msg create */
+
+.flash-msg-create {
+  width: fit-content;
+  min-width: 30vw;
+  align-self: center;
+}
