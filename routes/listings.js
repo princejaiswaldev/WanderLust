@@ -4,17 +4,10 @@ const wrapAsync = require("../utils/WrapAsync.js");
 const ExpressError = require("../utils/ExpressError.js");
 const { listingSchema } = require("../schema.js");
 const List = require("../models/listing.js");
+const review = require("../models/review.js");
+const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
 
 //listing validation middleware
-
-const validateListing = (req, res, next) => {
-  let { error } = listingSchema.validate(req.body);
-  if (error) {
-    let errmsg = error.details.map((el) => el.message).join(",");
-    throw new ExpressError(400, errmsg);
-  }
-  next();
-};
 
 //listings route
 
@@ -34,25 +27,36 @@ router.get(
   wrapAsync(async (req, res) => {
     let { id } = req.params;
 
-    let list = await List.findById(id).populate("reviews");
+    let list = await List.findById(id)
+      .populate({ path: "reviews", populate: { path: "author" } })
+      .populate("owner");
 
-    res.render("listings/show.ejs", { list });
+    if (!list) {
+      req.flash("error", "Listing not exist");
+      res.redirect("/listings");
+    } else {
+      res.render("listings/show.ejs", { list, review });
+    }
   }),
 );
 
 //new form route
 
-router.get("/new", (req, res) => {
+router.get("/new", isLoggedIn, (req, res) => {
   res.render("listings/new.ejs");
 });
 
 router.post(
   "/new",
+  isLoggedIn,
   validateListing,
   wrapAsync(async (req, res, next) => {
     let { listing } = req.body;
     let list = await List.insertOne(listing);
-
+    console.log(req.user);
+    console.log("----------------------------------------");
+    list.owner = req.user._id;
+    console.log(list.owner);
     await list.save();
     req.flash("success", "New Listing Created!");
 
@@ -64,22 +68,32 @@ router.post(
 
 router.get(
   "/:id/edit",
+  isLoggedIn,
+  isOwner,
   wrapAsync(async (req, res) => {
     let { id } = req.params;
 
     const list = await List.findById(id);
-
-    res.render("listings/edit.ejs", { list });
+    if (!list) {
+      req.flash("error", "Listing not exist");
+      res.redirect("/listings");
+    } else {
+      res.render("listings/edit.ejs", { list });
+    }
   }),
 );
 
 router.put(
   "/:id/edit",
+  isLoggedIn,
+  isOwner,
   validateListing,
   wrapAsync(async (req, res) => {
     let { id } = req.params;
     let { listing } = req.body;
     await List.findByIdAndUpdate(id, { ...listing });
+
+    req.flash("success", "Listing Updated!");
 
     res.redirect(`/listings/${id}/show`);
   }),
@@ -89,12 +103,15 @@ router.put(
 
 router.delete(
   "/:id",
+  isLoggedIn,
+  isOwner,
+  isOwner,
   wrapAsync(async (req, res) => {
     let { id } = req.params;
 
     await List.findByIdAndDelete(id);
 
-    req.flash("deleted", "List Deleted!");
+    req.flash("success", "Listing Deleted!");
 
     res.redirect("/listings");
   }),

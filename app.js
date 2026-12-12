@@ -12,8 +12,12 @@ const ExpressError = require("./utils/ExpressError.js");
 const Review = require("./models/review.js");
 const listings = require("./routes/listings.js");
 const review = require("./routes/reviews.js");
+const user = require("./routes/user.js");
 const session = require("express-session");
 const flash = require("connect-flash");
+const passport = require("passport");
+const LocalStrategy = require("passport-local");
+const User = require("./models/user.js");
 
 //app configuration
 
@@ -51,6 +55,11 @@ main()
 
 //routes
 
+//server connection
+app.listen(port, () => {
+  console.log(`listening on port ${port}`);
+});
+
 //index route
 
 app.get("/", (req, res) => {
@@ -60,14 +69,32 @@ app.get("/", (req, res) => {
 app.use(session(sessionoptions));
 app.use(flash());
 
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()));
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
 app.use((req, res, next) => {
   res.locals.success = req.flash("success");
-  res.locals.deleted = req.flash("deleted");
+  res.locals.error = req.flash("error");
+  res.locals.curr_user = req.user;
   next();
 });
+
+app.get("/register", async (req, res) => {
+  const fakeuser = new User({
+    email: "prince@gmail.com",
+    username: "prince",
+  });
+  let reg_user = await User.register(fakeuser, "prince123");
+  res.send(reg_user);
+});
+
 //all
 app.use("/listings", listings);
 app.use("/listings/:id/review", review);
+app.use("/", user);
 
 //middlewares
 
@@ -81,9 +108,4 @@ app.use((err, req, res, next) => {
   let { status = 500, message = "something went wrong" } = err;
   console.log(err);
   res.status(status).render("Error.ejs", { message });
-});
-
-//server connection
-app.listen(port, () => {
-  console.log(`listening on port ${port}`);
 });

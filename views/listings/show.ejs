@@ -9,6 +9,7 @@
 
   <div class="card-body show_card_body">
     <h4 class="card-title show_card_title"><b><%= list.title %></b></h4>
+    <p class="card-text">by <i><%= list.owner.username %></i></p>
 
     <ul style="list-style: none">
       <li style="margin-bottom: 0.9rem"><%= list.title %></li>
@@ -22,6 +23,7 @@
       <li style="margin-bottom: 0.9rem"><%= list.country %></li>
     </ul>
 
+    <% if(curr_user && curr_user._id.equals(list.owner._id)){%>
     <div class="show_card_btns">
       <form method="get" action="/listings/<%=list._id%>/edit">
         <button class="btn edit-btn">EDIT</button>
@@ -31,10 +33,12 @@
         <button class="btn del-btn">DELETE</button>
       </form>
     </div>
+    <% } %>
 
     <br />
     <hr />
 
+    <% if(curr_user){ %>
     <h4 class="review_head">Leave a Review</h4>
     <form
       class="mt-8 mb-8"
@@ -90,6 +94,7 @@
       </div>
     </form>
     <hr />
+    <% } %>
 
 
 
@@ -100,14 +105,16 @@
         
         <div class="card col-5 mb-6 ms-6 ">
           <div class="card-body mt-3">
-            <h5 class="card-title">User Name</h5>
+            <h5 class="card-title">@<%= review.author.username  %></h5>
             <p class="card-text"><%= review.comment  %></p>
             <p class="card-text"><%= review.rating %> stars</p>
 
           </div>
+          <% if(curr_user && curr_user._id.equals(review.author._id)){%>
           <form class="mb-4" method="post" action="/listings/<%=list._id%>/review/<%=review._id%>?_method=DELETE">
             <button class="btn btn-sm mt-4">Delete</button>
           </form>
+          <% } %>
         </div>
           
         <% } %>

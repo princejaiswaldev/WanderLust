@@ -210,3 +210,10 @@ body {
   min-width: 30vw;
   align-self: center;
 }
+
+/* signup form */
+
+.sign-up-btn {
+  background-color: #009f03;
+  border: none;
+}

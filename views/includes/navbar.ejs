@@ -39,6 +39,23 @@
             <a class="nav-link" href="/listings/new">Add new listing</a>
           </li>
         </ul>
+
+        <ul class="navbar-nav ms-auto">
+          <% if(!curr_user) {%>
+          <li class="nav-item">
+            <a class="nav-link" aria-current="page" href="/signup">Sign Up</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/login">Log In</a>
+          </li>
+          <% } %>
+
+          <% if(curr_user){ %>
+          <li class="nav-item">
+            <a class="nav-link" href="/logout">Log Out</a>
+          </li>
+          <% } %>
+        </ul>
       </div>
     </dialog>
   </div>

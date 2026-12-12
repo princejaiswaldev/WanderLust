@@ -10,9 +10,10 @@
 </div>
 <% } %>
 
-<% if(deleted != ""){ %>
- <div class="alert theme-danger flash-msg-create mt-2">
-  <p><%= deleted %></p>
+
+<% if(error != "") {%>
+<div class="alert theme-danger flash-msg-create mt-2">
+  <p><%= error %></p>
   <button
     type="button"
     class="btn-close ms-auto"
@@ -20,4 +21,4 @@
     aria-label="Close"
   ></button>
 </div>
-<% } %>   
+<% } %>
